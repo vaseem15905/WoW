@@ -13,6 +13,10 @@
   "dependencies": {
     "@mediabunny/aac-encoder": "^1.66.8",
     "@supabase/supabase-js": "^2.120.1",
+    "@tiptap/extensions": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "mediabunny": "^1.66.8",
     "next": "^16.5.2",
     "react": "^19.3.1",

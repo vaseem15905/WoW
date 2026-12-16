@@ -9,6 +9,7 @@ import EntrySheet from "./EntrySheet";
 import Icon from "./Icon";
 import Loader from "./Loader";
 import Reader from "./Reader";
+import RichText from "./RichText";
 import Viewer from "./Viewer";
 
 const SHOUTS = ["POW!", "BAM!", "ZAP!", "BOOM!", "KAPOW!"];
@@ -166,9 +167,19 @@ export default function Journal() {
               {dayEntries.map((entry) => (
                 <li key={entry.id}>
                   <article className="bubble">
-                    <button className="words preview" onClick={() => setReading(entry)}>
-                      {entry.body}
-                    </button>
+                    <div
+                      className="words preview"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setReading(entry)}
+                      onKeyDown={(e) => {
+                        if (e.key !== "Enter" && e.key !== " ") return;
+                        e.preventDefault();
+                        setReading(entry);
+                      }}
+                    >
+                      <RichText body={entry.body} />
+                    </div>
                     {entry.media.length > 0 && (
                       <div className="thumbs">
                         {entry.media.map((m) => (

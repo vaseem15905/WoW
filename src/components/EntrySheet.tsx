@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { api, putFile } from "@/lib/api";
 import { prepareImage, prepareVideo, type Prepared } from "@/lib/compress";
 import { toLocalInput } from "@/lib/date";
+import { toHtml } from "@/lib/rich";
 import { LIMITS, type Entry, type MediaKind, type NewMedia } from "@/lib/types";
+import Editor from "./Editor";
 import Icon from "./Icon";
 import Modal from "./Modal";
 
@@ -17,7 +19,8 @@ const size = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 export default function EntrySheet({ entry, onClose, onSaved }: Props) {
-  const [body, setBody] = useState(() => entry?.body ?? localStorage.getItem(DRAFT) ?? "");
+  const [initial] = useState(() => toHtml(entry?.body ?? localStorage.getItem(DRAFT) ?? ""));
+  const [body, setBody] = useState(initial);
   const [when, setWhen] = useState(() => toLocalInput(entry ? new Date(entry.entryAt) : new Date()));
   const [timeChanged, setTimeChanged] = useState(false);
   const [removed, setRemoved] = useState<string[]>([]);
@@ -40,11 +43,12 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
   const total = (kind: MediaKind) =>
     kept.filter((m) => m.kind === kind).length + pending.filter((p) => p.kind === kind).length;
   const working = pending.some((p) => !p.ready);
+  const tooLong = body.length > LIMITS.body;
 
   function close() {
     if (busy) return;
     // A new entry's words survive as a draft, so only other changes need a warning.
-    const dirty = pending.length > 0 || removed.length > 0 || (entry && (timeChanged || body !== entry.body));
+    const dirty = pending.length > 0 || removed.length > 0 || (entry && (timeChanged || body !== initial));
     if (dirty && !confirm("Throw away your changes?")) return;
     onClose();
   }
@@ -110,7 +114,7 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
   async function submit(event: FormEvent) {
     event.preventDefault();
     const text = body.trim();
-    if (!text || working || busy) return;
+    if (!text || tooLong || working || busy) return;
     // Untouched: a new entry gets this exact moment, an old one keeps its time.
     const date = timeChanged && when ? new Date(when) : entry ? new Date(entry.entryAt) : new Date();
     if (Number.isNaN(date.getTime())) return setError("That date does not look right.");
@@ -158,16 +162,12 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
           </button>
         </div>
 
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder="Today what happened is…"
-          aria-label="Your words of wisdom"
-          maxLength={LIMITS.body}
-          rows={5}
-          autoFocus={!entry}
-          required
-        />
+        <Editor initial={initial} autoFocus={!entry} onChange={setBody} />
+        {tooLong && (
+          <p className="error" role="alert">
+            That is a bit too long. Trim {body.length - LIMITS.body} letters.
+          </p>
+        )}
 
         <label className="when">
           <span>
@@ -257,7 +257,7 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
               <Icon name="trash" /> Delete
             </button>
           )}
-          <button className="btn red submit" disabled={!body.trim() || working || Boolean(busy)}>
+          <button className="btn red submit" disabled={!body.trim() || tooLong || working || Boolean(busy)}>
             {busy || (entry ? "Save changes" : "Submit!")}
           </button>
         </div>

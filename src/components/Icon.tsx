@@ -11,9 +11,19 @@ const PATHS = {
   right: "M9 5l7 7-7 7",
   plus: "M12 4v16M4 12h16",
   leaf: "M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19c3-5 6-7.500 10-10",
+  bold: "M7 5h6a3.500 3.500 0 0 1 0 7H7zM7 12h7a3.500 3.500 0 0 1 0 7H7z",
+  italic: "M10 5h8M6 19h8M14 5l-4 14",
+  underline: "M7 4v7a5 5 0 0 0 10 0V4M5 20h14",
+  strike: "M4 12h16M16.500 7C15.500 5.500 14 5 12 5c-2.500 0-4.500 1.200-4.500 3.500M7.500 17c1 1.500 2.700 2 4.500 2 2.800 0 4.800-1.300 4.800-3.500",
+  heading: "M6 5v14M18 5v14M6 12h12",
+  bullets: "M9 6h11M9 12h11M9 18h11M4 6h.010M4 12h.010M4 18h.010",
+  numbers: "M10 6h10M10 12h10M10 18h10M4 5l1.500-1v5M3.500 15h2.500l-2.500 4H6",
+  quote: "M5 5v14M10 8h10M10 12h10M10 16h6",
 };
 
-type Props = { name: keyof typeof PATHS; size?: number; stroke?: number };
+export type IconName = keyof typeof PATHS;
+
+type Props = { name: IconName; size?: number; stroke?: number };
 
 export default function Icon({ name, size = 20, stroke = 2.2 }: Props) {
   return (

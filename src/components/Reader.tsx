@@ -3,6 +3,7 @@
 import type { Entry, Media } from "@/lib/types";
 import Icon from "./Icon";
 import Modal from "./Modal";
+import RichText from "./RichText";
 
 type Props = { entry: Entry; onClose: () => void; onEdit: () => void; onMedia: (media: Media) => void };
 
@@ -22,7 +23,9 @@ export default function Reader({ entry, onClose, onEdit, onMedia }: Props) {
           <Icon name="clock" size={18} />
           {when.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
         </p>
-        <p className="words bubble">{entry.body}</p>
+        <div className="words bubble">
+          <RichText body={entry.body} />
+        </div>
         {entry.media.map((m) => (
           <button
             key={m.id}

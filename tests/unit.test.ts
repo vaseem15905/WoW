@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { dayKey, monthCells, toLocalInput } from "../src/lib/date.ts";
+import { isRich, toHtml } from "../src/lib/rich.ts";
 import { addDot, isPattern, W_PATTERN } from "../src/lib/pattern.ts";
 import { createToken, safeEqual, SESSION_DAYS, verifyToken } from "../src/lib/token.ts";
 import { parseBody, parseDate, parseMedia, withinLimits } from "../src/lib/validate.ts";
@@ -53,4 +54,10 @@ test("drawing a W gives the W pattern, including dots passed over", () => {
   assert.ok(isPattern(W_PATTERN));
   assert.ok(!isPattern("123"));
   assert.ok(!isPattern("1123"));
+});
+
+test("plain entries open in the editor as escaped paragraphs", () => {
+  assert.equal(toHtml("a <b>\nc & d"), "<p>a &lt;b&gt;</p><p>c &amp; d</p>");
+  assert.equal(toHtml("<p>hi</p>"), "<p>hi</p>");
+  assert.ok(!isRich("<img src=x onerror=alert(1)>"));
 });
