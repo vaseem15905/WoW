@@ -3,6 +3,7 @@
 import { useRef, type TouchEvent } from "react";
 import { dayKey, monthCells } from "@/lib/date";
 import type { Entry } from "@/lib/types";
+import Icon from "./Icon";
 
 type Props = {
   month: Date;
@@ -36,17 +37,13 @@ export default function Calendar({ month, todayKey, selected, byDay, onSelect, o
     <section className="panel calendar" onTouchStart={touchStart} onTouchEnd={touchEnd}>
       <div className="cal-head">
         <button className="btn arrow" onClick={() => onStep(-1)} aria-label="Previous month">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
+          <Icon name="left" size={22} stroke={4} />
         </button>
         <button className="month" onClick={onToday} title="Back to today">
           {label}
         </button>
         <button className="btn arrow" onClick={() => onStep(1)} aria-label="Next month">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
+          <Icon name="right" size={22} stroke={4} />
         </button>
       </div>
 
@@ -75,7 +72,10 @@ export default function Calendar({ month, todayKey, selected, byDay, onSelect, o
               onClick={() => onSelect(key)}
               aria-pressed={key === selected}
               aria-label={`${date.toDateString()}, ${list.length} ${list.length === 1 ? "entry" : "entries"}`}
-              style={photo ? { backgroundImage: `url(/api/media/${photo})` } : undefined}
+              style={{
+                animationDelay: `${index * 12}ms`,
+                backgroundImage: photo ? `url(/api/media/${photo})` : undefined,
+              }}
             >
               <span className="num">{date.getDate()}</span>
               {list.length > 1 && <span className="count">{list.length}</span>}

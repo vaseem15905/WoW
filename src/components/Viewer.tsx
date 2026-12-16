@@ -1,6 +1,7 @@
 "use client";
 
 import type { Media } from "@/lib/types";
+import Icon from "./Icon";
 import Modal from "./Modal";
 
 export default function Viewer({ media, onClose }: { media: Media; onClose: () => void }) {
@@ -8,7 +9,7 @@ export default function Viewer({ media, onClose }: { media: Media; onClose: () =
   return (
     <Modal className="viewer" label="Attachment" onClose={onClose}>
       <button className="btn close" onClick={onClose} aria-label="Close">
-        ✕
+        <Icon name="close" />
       </button>
       {media.kind === "video" ? (
         <video

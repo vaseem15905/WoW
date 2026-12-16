@@ -5,6 +5,7 @@ import { api, putFile } from "@/lib/api";
 import { prepareImage, prepareVideo, type Prepared } from "@/lib/compress";
 import { toLocalInput } from "@/lib/date";
 import { LIMITS, type Entry, type MediaKind, type NewMedia } from "@/lib/types";
+import Icon from "./Icon";
 import Modal from "./Modal";
 
 type Pending = { key: string; kind: MediaKind; progress: number; ready?: Prepared; preview?: string };
@@ -151,16 +152,16 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
     <Modal className="sheet" label={entry ? "Edit entry" : "New entry"} onClose={close}>
       <form onSubmit={submit}>
         <div className="sheet-head">
-          <h2>{entry ? "Fix it up!" : "Speak, wise one!"}</h2>
+          <h2>{entry ? "Fix it up!" : "So, what happened?"}</h2>
           <button type="button" className="btn close" onClick={close} aria-label="Close">
-            ✕
+            <Icon name="close" />
           </button>
         </div>
 
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Today I learned that…"
+          placeholder="Today what happened is…"
           aria-label="Your words of wisdom"
           maxLength={LIMITS.body}
           rows={5}
@@ -169,7 +170,9 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
         />
 
         <label className="when">
-          <span>🕒 When</span>
+          <span>
+            <Icon name="clock" /> When
+          </span>
           <input
             type="datetime-local"
             value={when}
@@ -182,7 +185,7 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
 
         <div className="pickers">
           <label className={`btn blue${total("image") >= LIMITS.images ? " off" : ""}`}>
-            📷 Photo
+            <Icon name="camera" /> Photo
             <input
               type="file"
               accept="image/*"
@@ -192,7 +195,7 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
             />
           </label>
           <label className={`btn blue${total("video") >= LIMITS.videos ? " off" : ""}`}>
-            🎬 Video
+            <Icon name="video" /> Video
             <input
               type="file"
               accept="video/*"
@@ -207,9 +210,13 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
             {kept.map((m) => (
               <li key={m.id} className="thumb">
                 {m.thumbPath && <img src={`/api/media/${m.thumbPath}`} alt="" />}
-                {m.kind === "video" && <span className="play">▶</span>}
+                {m.kind === "video" && (
+                  <span className="play">
+                    <Icon name="play" size={14} />
+                  </span>
+                )}
                 <button type="button" className="remove" onClick={() => setRemoved([...removed, m.id])} aria-label="Remove">
-                  ✕
+                  <Icon name="close" size={14} stroke={3.5} />
                 </button>
               </li>
             ))}
@@ -225,7 +232,7 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
                       onClick={() => setPending((list) => list.filter((x) => x.key !== p.key))}
                       aria-label="Remove"
                     >
-                      ✕
+                      <Icon name="close" size={14} stroke={3.5} />
                     </button>
                   </>
                 ) : (
@@ -247,7 +254,7 @@ export default function EntrySheet({ entry, onClose, onSaved }: Props) {
         <div className="actions">
           {entry && (
             <button type="button" className="btn" onClick={destroy} disabled={Boolean(busy)}>
-              🗑 Delete
+              <Icon name="trash" /> Delete
             </button>
           )}
           <button className="btn red submit" disabled={!body.trim() || working || Boolean(busy)}>

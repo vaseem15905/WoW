@@ -6,9 +6,13 @@ import { addMonths, dayKey, startOfMonth } from "@/lib/date";
 import type { Entry, Media } from "@/lib/types";
 import Calendar from "./Calendar";
 import EntrySheet from "./EntrySheet";
+import Icon from "./Icon";
+import Loader from "./Loader";
+import Reader from "./Reader";
 import Viewer from "./Viewer";
 
 const SHOUTS = ["POW!", "BAM!", "ZAP!", "BOOM!", "KAPOW!"];
+const LOADER_MS = 1200; // long enough to be seen, not flashed
 
 export default function Journal() {
   // Dates depend on the phone's timezone, so nothing is drawn until mounted.
@@ -19,9 +23,17 @@ export default function Journal() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sheet, setSheet] = useState<{ entry: Entry | null } | null>(null);
+  const [reading, setReading] = useState<Entry | null>(null);
   const [viewing, setViewing] = useState<Media | null>(null);
   const [shout, setShout] = useState("");
+  const [waited, setWaited] = useState(false);
+  const [loadedOnce, setLoadedOnce] = useState(false);
   const latest = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), LOADER_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const refresh = () => setToday(new Date());
@@ -45,7 +57,10 @@ export default function Journal() {
     } catch (e) {
       if (request === latest.current) setError((e as Error).message);
     } finally {
-      if (request === latest.current) setLoading(false);
+      if (request === latest.current) {
+        setLoading(false);
+        setLoadedOnce(true);
+      }
     }
   }, []);
 
@@ -62,7 +77,7 @@ export default function Journal() {
     return map;
   }, [entries]);
 
-  if (!today || !month) return <main className="app" />;
+  if (!today || !month || !waited || !loadedOnce) return <Loader />;
 
   function showMonth(target: Date) {
     setEntries([]);
@@ -102,10 +117,17 @@ export default function Journal() {
 
   return (
     <main className="app">
+      <div className="leaves" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <span key={n}>
+            <Icon name="leaf" size={22 + n * 4} />
+          </span>
+        ))}
+      </div>
       <header className="masthead">
         <h1 className="title">Words of Wisdom</h1>
         <button className="lock" onClick={logout} aria-label="Lock the app">
-          🔒
+          <Icon name="lock" />
         </button>
       </header>
 
@@ -136,15 +158,17 @@ export default function Journal() {
             <p className="notice">Flipping pages…</p>
           ) : !dayEntries.length ? (
             <div className="bubble empty">
-              <p>Zzz… no wisdom on this day.</p>
-              <p>Hit the big + and say something clever!</p>
+              <p>Nothing written for this day yet.</p>
+              <p>Tap the big plus and tell me what happened!</p>
             </div>
           ) : (
             <ul className="entries">
               {dayEntries.map((entry) => (
                 <li key={entry.id}>
                   <article className="bubble">
-                    <p className="words">{entry.body}</p>
+                    <button className="words preview" onClick={() => setReading(entry)}>
+                      {entry.body}
+                    </button>
                     {entry.media.length > 0 && (
                       <div className="thumbs">
                         {entry.media.map((m) => (
@@ -155,7 +179,11 @@ export default function Journal() {
                             aria-label={m.kind === "video" ? "Play video" : "Open photo"}
                           >
                             {m.thumbPath && <img src={`/api/media/${m.thumbPath}`} alt="" loading="lazy" />}
-                            {m.kind === "video" && <span className="play">▶</span>}
+                            {m.kind === "video" && (
+                              <span className="play">
+                                <Icon name="play" size={14} />
+                              </span>
+                            )}
                           </button>
                         ))}
                       </div>
@@ -166,7 +194,7 @@ export default function Journal() {
                       {new Date(entry.entryAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
                     </time>
                     <button className="btn small" onClick={() => setSheet({ entry })}>
-                      ✏️ Edit
+                      <Icon name="pencil" size={16} /> Edit
                     </button>
                   </footer>
                 </li>
@@ -178,13 +206,22 @@ export default function Journal() {
 
       <div className="add-wrap">
         <button className="add" onClick={() => setSheet({ entry: null })} aria-label="Add words of wisdom">
-          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" aria-hidden="true">
-            <path d="M12 4v16M4 12h16" />
-          </svg>
+          <Icon name="plus" size={44} stroke={5} />
         </button>
       </div>
 
       {sheet && <EntrySheet entry={sheet.entry} onClose={() => setSheet(null)} onSaved={saved} />}
+      {reading && (
+        <Reader
+          entry={reading}
+          onClose={() => setReading(null)}
+          onEdit={() => {
+            setReading(null);
+            setSheet({ entry: reading });
+          }}
+          onMedia={setViewing}
+        />
+      )}
       {viewing && <Viewer media={viewing} onClose={() => setViewing(null)} />}
       {shout && (
         <div className="shout" role="status">

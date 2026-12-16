@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Wisdom",
     start_url: "/",
     display: "standalone",
-    background_color: "#fdf6e3",
-    theme_color: "#ffd93d",
+    background_color: "#eef7e6",
+    theme_color: "#c8ea6a",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },
